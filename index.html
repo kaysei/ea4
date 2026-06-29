@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cafe Yoto Stock Ledger</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+    --page: #ece1cd;
+    --paper: #fbf6ec;
+    --ink: #2b2118;
+    --ink-soft: #756657;
+    --line: #d9cdb4;
+    --cinnamon: #c1714a;
+    --sage: #5f8866;
+    --rust: #b04632;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Inter', Arial, sans-serif;
+}
+
+body{
+    background:
+        radial-gradient(circle at 15% 20%, rgba(193,113,74,.06) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(95,136,102,.06) 0%, transparent 40%),
+        var(--page);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    padding:56px 20px;
+}
+
+.container{
+    width:760px;
+    background:var(--paper);
+    padding:32px 36px 44px;
+    border-radius:6px;
+    box-shadow:0 22px 50px rgba(43,33,24,.18);
+    border:1px solid var(--line);
+    position:relative;
+}
+
+.container::after{
+    content:"";
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:-13px;
+    height:13px;
+    background:
+        linear-gradient(135deg, var(--page) 50%, transparent 50%),
+        linear-gradient(225deg, var(--page) 50%, transparent 50%);
+    background-size:18px 18px;
+    background-position:0 0, 9px 0;
+    background-repeat:repeat-x;
+}
+
+.brand-row{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding-bottom:18px;
+}
+
+.stamp{
+    width:46px;
+    height:46px;
+    border-radius:50%;
+    border:2px solid var(--ink);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:16px;
+    color:var(--ink);
+    transform:rotate(-9deg);
+    flex-shrink:0;
+}
+
+.brand-text h2{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:23px;
+    color:var(--ink);
+    letter-spacing:.2px;
+}
+
+.brand-tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:1.8px;
+    color:var(--cinnamon);
+    text-transform:uppercase;
+}
+
+.tear{
+    height:1px;
+    background-image:repeating-linear-gradient(to right, var(--line) 0, var(--line) 6px, transparent 6px, transparent 12px);
+    margin:8px 0 22px;
+}
+
+.panel{
+    background:transparent;
+    padding:0 0 22px;
+}
+
+.field-row{
+    display:flex;
+    gap:22px;
+    margin-bottom:18px;
+}
+
+.field{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+}
+
+.field label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9.5px;
+    letter-spacing:1.2px;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+}
+
+input{
+    width:100%;
+    padding:8px 2px 9px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14.5px;
+    color:var(--ink);
+    background:transparent;
+    border:none;
+    border-bottom:1.5px solid var(--line);
+    outline:none;
+    transition:border-color .2s;
+}
+
+input::placeholder{
+    color:#b9ad97;
+}
+
+input:focus{
+    border-color:var(--cinnamon);
+}
+
+.buttons{
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px;
+    margin-top:6px;
+}
+
+button{
+    padding:11px 24px;
+    background:transparent;
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:14.5px;
+    letter-spacing:.3px;
+    cursor:pointer;
+    border-radius:5px;
+    border:2px solid var(--ink);
+    color:var(--ink);
+    transform:rotate(-1deg);
+    transition:transform .15s ease, background .15s ease, color .15s ease;
+}
+
+button:hover{
+    transform:rotate(0deg);
+}
+
+button:active{
+    transform:rotate(-2deg) translateY(2px);
+}
+
+#addItemBtn{ border-color:var(--cinnamon); color:var(--cinnamon); }
+#addItemBtn:hover{ background:var(--cinnamon); color:#fff; }
+
+#stockInBtn{ border-color:var(--sage); color:var(--sage); }
+#stockInBtn:hover{ background:var(--sage); color:#fff; }
+
+#stockOutBtn{ border-color:var(--rust); color:var(--rust); }
+#stockOutBtn:hover{ background:var(--rust); color:#fff; }
+
+#message{
+    margin-top:16px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    font-style:italic;
+}
+
+.log-heading{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    margin-bottom:14px;
+}
+
+.log-heading h3{
+    font-family:'Fraunces', serif;
+    font-size:15px;
+    font-weight:600;
+    color:var(--ink);
+}
+
+.log-heading .ref{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    letter-spacing:1px;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+}
+
+.table-wrap{
+    margin-bottom:30px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+}
+
+table th{
+    color:var(--ink-soft);
+    font-weight:600;
+    letter-spacing:.6px;
+    text-transform:uppercase;
+    font-size:10px;
+    padding:8px 6px 10px;
+    text-align:left;
+    border-bottom:2.5px double var(--ink);
+}
+
+table td{
+    color:var(--ink);
+    border-bottom:1px dashed var(--line);
+    padding:10px 6px;
+    text-align:left;
+}
+
+table th:first-child, table td:first-child{
+    padding-left:0;
+}
+
+.status-ok, .status-low{
+    display:inline-block;
+    padding:2px 9px;
+    border-radius:3px;
+    font-size:10.5px;
+    letter-spacing:.5px;
+    text-transform:uppercase;
+    transform:rotate(-2deg);
+}
+
+.status-ok{
+    border:1px dashed var(--sage);
+    color:var(--sage);
+}
+
+.status-low{
+    border:1px dashed var(--rust);
+    color:var(--rust);
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<div class="brand-row">
+<div class="stamp">CY</div>
+<div class="brand-text">
+<h2>Cafe Yoto</h2>
+<span class="brand-tag">Stock Ledger &middot; Est. Records</span>
+</div>
+</div>
+
+<div class="tear"></div>
+
+<div class="panel">
+<div class="field-row">
+<div class="field">
+<label>Item Name</label>
+<input type="text" id="itemName" placeholder="e.g. Arabica Beans">
+</div>
+<div class="field">
+<label>Unit</label>
+<input type="text" id="itemUnit" placeholder="e.g. kg, pcs, L">
+</div>
+</div>
+<div class="field-row">
+<div class="field">
+<label>Quantity</label>
+<input type="number" id="itemQty" placeholder="0">
+</div>
+<div class="field">
+<label>Reorder Level</label>
+<input type="number" id="itemReorder" placeholder="0">
+</div>
+</div>
+<div class="buttons">
+<button id="addItemBtn">Add New Item</button>
+<button id="stockInBtn">Stock In</button>
+<button id="stockOutBtn">Stock Out</button>
+</div>
+<div id="message">Welcome! Add an item or update stock to begin.</div>
+</div>
+
+<div class="tear"></div>
+
+<div class="log-heading">
+<h3>Current Inventory</h3>
+<span class="ref">Page 01</span>
+</div>
+
+<div class="table-wrap">
+<table id="inventoryTable">
+<thead>
+<tr>
+<th>Item</th>
+<th>Unit</th>
+<th>Quantity</th>
+<th>Reorder Level</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+
+<div class="log-heading">
+<h3>Transaction Log</h3>
+<span class="ref">Page 02</span>
+</div>
+
+<div class="table-wrap">
+<table id="logTable">
+<thead>
+<tr>
+<th>No.</th>
+<th>Date & Time</th>
+<th>Item</th>
+<th>Action</th>
+<th>Qty</th>
+<th>Resulting Stock</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+
+</div>
+
+<script>
+
+const SHEET_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzz1-KyvDQGkvuSGIcU0fStlY49NZMFni4LBib2H6rEcwDYW9ajB8o6QOreqPfYBeHP/exec";
+
+let inventory = [];
+
+let transactionLog = [];
+
+const showMessage = function(text){
+    document.getElementById("message").innerHTML = text;
+};
+
+const findItem = function(name){
+    return inventory.find(function(item){
+        return item.name.toLowerCase() === name.toLowerCase();
+    });
+};
+
+const sendToSheet = function(record){
+    fetch(SHEET_WEB_APP_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(record)
+    }).catch(function(){
+        showMessage("Saved locally. Could not reach Google Sheet.");
+    });
+};
+
+const renderInventory = function(){
+    let tbody = document.querySelector("#inventoryTable tbody");
+    tbody.innerHTML = "";
+    inventory.forEach(function(item){
+        let statusClass = item.qty <= item.reorder ? "status-low" : "status-ok";
+        let statusText = item.qty <= item.reorder ? "Low Stock" : "OK";
+        tbody.innerHTML += `
+        <tr>
+            <td>${item.name}</td>
+            <td>${item.unit}</td>
+            <td>${item.qty}</td>
+            <td>${item.reorder}</td>
+            <td><span class="${statusClass}">${statusText}</span></td>
+        </tr>
+        `;
+    });
+};
+
+const renderLog = function(){
+    let tbody = document.querySelector("#logTable tbody");
+    tbody.innerHTML = "";
+    transactionLog.forEach(function(entry, index){
+        tbody.innerHTML += `
+        <tr>
+            <td>${index + 1}</td>
+            <td>${entry.datetime}</td>
+            <td>${entry.item}</td>
+            <td>${entry.action}</td>
+            <td>${entry.qty}</td>
+            <td>${entry.resultingStock}</td>
+        </tr>
+        `;
+    });
+};
+
+const logTransaction = function(item, action, qty, resultingStock){
+    let entry = {
+        datetime: new Date().toLocaleString(),
+        item: item,
+        action: action,
+        qty: qty,
+        resultingStock: resultingStock
+    };
+    transactionLog.push(entry);
+    renderLog();
+    sendToSheet(entry);
+};
+
+const clearInputs = function(){
+    document.getElementById("itemName").value = "";
+    document.getElementById("itemUnit").value = "";
+    document.getElementById("itemQty").value = "";
+    document.getElementById("itemReorder").value = "";
+};
+
+document.getElementById("addItemBtn").addEventListener("click", function(){
+    let name = document.getElementById("itemName").value.trim();
+    let unit = document.getElementById("itemUnit").value.trim();
+    let qty = parseFloat(document.getElementById("itemQty").value);
+    let reorder = parseFloat(document.getElementById("itemReorder").value);
+
+    if(!name || !unit || isNaN(qty) || isNaN(reorder)){
+        showMessage("Please fill in all fields with valid values.");
+        return;
+    }
+
+    if(findItem(name)){
+        showMessage("Item already exists. Use Stock In or Stock Out instead.");
+        return;
+    }
+
+    inventory.push({ name: name, unit: unit, qty: qty, reorder: reorder });
+    renderInventory();
+    showMessage(`Added new item: ${name}.`);
+    logTransaction(name, "Add Item", qty, qty);
+    clearInputs();
+});
+
+document.getElementById("stockInBtn").addEventListener("click", function(){
+    let name = document.getElementById("itemName").value.trim();
+    let qty = parseFloat(document.getElementById("itemQty").value);
+
+    let item = findItem(name);
+
+    if(!item){
+        showMessage("Item not found. Add it first.");
+        return;
+    }
+
+    if(isNaN(qty) || qty <= 0){
+        showMessage("Please enter a valid quantity.");
+        return;
+    }
+
+    item.qty += qty;
+    renderInventory();
+    showMessage(`Stocked in ${qty} ${item.unit} of ${item.name}.`);
+    logTransaction(item.name, "Stock In", qty, item.qty);
+    clearInputs();
+});
+
+document.getElementById("stockOutBtn").addEventListener("click", function(){
+    let name = document.getElementById("itemName").value.trim();
+    let qty = parseFloat(document.getElementById("itemQty").value);
+
+    let item = findItem(name);
+
+    if(!item){
+        showMessage("Item not found.");
+        return;
+    }
+
+    if(isNaN(qty) || qty <= 0){
+        showMessage("Please enter a valid quantity.");
+        return;
+    }
+
+    if(qty > item.qty){
+        showMessage("Not enough stock available.");
+        return;
+    }
+
+    item.qty -= qty;
+    renderInventory();
+    showMessage(`Stocked out ${qty} ${item.unit} of ${item.name}.`);
+    logTransaction(item.name, "Stock Out", qty, item.qty);
+    clearInputs();
+});
+
+</script>
+
+</body>
+</html>
